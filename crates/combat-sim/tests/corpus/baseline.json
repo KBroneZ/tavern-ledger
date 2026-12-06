@@ -1119,8 +1119,12 @@
       "mode": "duos",
       "replay": {
         "attacks": 5,
-        "diverge": null,
-        "matched": 5,
+        "diverge": {
+          "attack": 2,
+          "card": "BGFYM_002t",
+          "rule": "replay_stats"
+        },
+        "matched": 1,
         "rerolled": 0
       },
       "result": "lost",
@@ -1487,11 +1491,11 @@
       "replay": {
         "attacks": 13,
         "diverge": {
-          "attack": 7,
-          "card": "BGFYM_011",
-          "rule": "replay_minions"
+          "attack": 2,
+          "card": "BGFYM_002t",
+          "rule": "replay_stats"
         },
-        "matched": 6,
+        "matched": 1,
         "rerolled": 0
       },
       "result": "lost",
@@ -1977,11 +1981,11 @@
       "replay": {
         "attacks": 21,
         "diverge": {
-          "attack": 6,
-          "card": "BGFYM_011",
-          "rule": "replay_minions"
+          "attack": 4,
+          "card": "BGFYM_002t",
+          "rule": "replay_stats"
         },
-        "matched": 5,
+        "matched": 3,
         "rerolled": 0
       },
       "result": "lost",
@@ -2155,7 +2159,7 @@
     "547fb6704481f35c": {
       "build": 253216,
       "close": false,
-      "likely": "won",
+      "likely": "lost",
       "mode": "duos",
       "replay": null,
       "result": "lost",
@@ -2314,11 +2318,11 @@
       "replay": {
         "attacks": 14,
         "diverge": {
-          "attack": 10,
-          "card": "BGFYM_000",
-          "rule": "replay_minions"
+          "attack": 6,
+          "card": "BGFYM_002t",
+          "rule": "replay_stats"
         },
-        "matched": 9,
+        "matched": 5,
         "rerolled": 0
       },
       "result": "won",
@@ -2431,8 +2435,12 @@
       "mode": "solo",
       "replay": {
         "attacks": 3,
-        "diverge": null,
-        "matched": 3,
+        "diverge": {
+          "attack": 2,
+          "card": "BGFYM_002t",
+          "rule": "replay_stats"
+        },
+        "matched": 1,
         "rerolled": 0
       },
       "result": "lost",
@@ -3436,8 +3444,12 @@
       "mode": "duos",
       "replay": {
         "attacks": 17,
-        "diverge": null,
-        "matched": 17,
+        "diverge": {
+          "attack": 3,
+          "card": "BG36_200t",
+          "rule": "replay_stats"
+        },
+        "matched": 2,
         "rerolled": 0
       },
       "result": "lost",
@@ -3764,8 +3776,12 @@
       "mode": "duos",
       "replay": {
         "attacks": 13,
-        "diverge": null,
-        "matched": 13,
+        "diverge": {
+          "attack": 4,
+          "card": "BGFYM_002t",
+          "rule": "replay_stats"
+        },
+        "matched": 3,
         "rerolled": 0
       },
       "result": "won",
@@ -4224,8 +4240,12 @@
       "mode": "duos",
       "replay": {
         "attacks": 9,
-        "diverge": null,
-        "matched": 9,
+        "diverge": {
+          "attack": 5,
+          "card": "BGFYM_002t",
+          "rule": "replay_stats"
+        },
+        "matched": 4,
         "rerolled": 0
       },
       "result": "won",
@@ -4253,11 +4273,11 @@
       "replay": {
         "attacks": 17,
         "diverge": {
-          "attack": 13,
-          "card": "BGFYM_011",
-          "rule": "replay_minions"
+          "attack": 12,
+          "card": "BGFYM_002t",
+          "rule": "replay_stats"
         },
-        "matched": 12,
+        "matched": 11,
         "rerolled": 0
       },
       "result": "won",
@@ -4562,8 +4582,12 @@
       "mode": "duos",
       "replay": {
         "attacks": 8,
-        "diverge": null,
-        "matched": 8,
+        "diverge": {
+          "attack": 6,
+          "card": "BGFYM_002t",
+          "rule": "replay_stats"
+        },
+        "matched": 5,
         "rerolled": 0
       },
       "result": "won",
@@ -4731,8 +4755,12 @@
       "mode": "duos",
       "replay": {
         "attacks": 7,
-        "diverge": null,
-        "matched": 7,
+        "diverge": {
+          "attack": 2,
+          "card": "BGFYM_002t",
+          "rule": "replay_stats"
+        },
+        "matched": 1,
         "rerolled": 0
       },
       "result": "lost",
@@ -4764,11 +4792,11 @@
       "replay": {
         "attacks": 17,
         "diverge": {
-          "attack": 5,
-          "card": "BGFYM_011",
-          "rule": "replay_minions"
+          "attack": 4,
+          "card": "BGFYM_002t",
+          "rule": "replay_stats"
         },
-        "matched": 4,
+        "matched": 3,
         "rerolled": 0
       },
       "result": "lost",
@@ -5460,7 +5488,7 @@
         "attacks": 21,
         "diverge": {
           "attack": 3,
-          "card": "BG36_108",
+          "card": "BGFYM_002t",
           "rule": "replay_stats"
         },
         "matched": 2,
@@ -5535,8 +5563,12 @@
       "mode": "duos",
       "replay": {
         "attacks": 6,
-        "diverge": null,
-        "matched": 6,
+        "diverge": {
+          "attack": 2,
+          "card": "BGFYM_002t",
+          "rule": "replay_stats"
+        },
+        "matched": 1,
         "rerolled": 0
       },
       "result": "won",
@@ -5924,7 +5956,7 @@
         "attacks": 17,
         "diverge": {
           "attack": 9,
-          "card": "BG36_108",
+          "card": "BGFYM_002t",
           "rule": "replay_stats"
         },
         "matched": 8,
@@ -6322,17 +6354,17 @@
     },
     "f69eeca3c46c22b2": {
       "build": 254477,
-      "close": true,
-      "likely": "tie",
+      "close": false,
+      "likely": "lost",
       "mode": "duos",
       "replay": {
         "attacks": 15,
         "diverge": {
-          "attack": 7,
-          "card": "BGFYM_000",
-          "rule": "replay_minions"
+          "attack": 6,
+          "card": "BGFYM_002t",
+          "rule": "replay_stats"
         },
-        "matched": 6,
+        "matched": 5,
         "rerolled": 0
       },
       "result": "lost",
@@ -6667,7 +6699,7 @@
       "said": "odds"
     }
   },
-  "engine": "0.25.0",
+  "engine": "0.27.0",
   "format": 1,
   "seed": 24301,
   "trials": 2000

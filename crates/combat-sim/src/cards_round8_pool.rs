@@ -92,14 +92,14 @@ pub(crate) const POOL_TOKENS: &[Token] = &[
     // Drifting Sacrifice
     kw(
         tok("BG36_113", 2, 1, Tribes::ABERRATION, 3),
-        Keywords::REBORN,
+        Keywords::REBORN.union(Keywords::TAUNT),
     ),
     // Locked-up Mutineer
     tok("BG36_521", 6, 3, Tribes::PIRATE, 3),
     // Trapped Clapper
     tok("BG36_730", 2, 2, Tribes::DEMON, 3),
     // Rescue Bot
-    kw(tok("BG36_854", 2, 1, Tribes::MECH, 3), Keywords::TAUNT),
+    kw(tok("BG36_854", 4, 1, Tribes::MECH, 4), Keywords::TAUNT),
     // Wheeled Crewmate
     tok("BGDUO31_207", 6, 3, Tribes::PIRATE, 3),
     // Gormling Gourmet
@@ -149,7 +149,7 @@ pub(crate) const POOL_TOKENS: &[Token] = &[
     // C'Thrax Wrecker
     tok("BGDUO_701", 8, 8, Tribes::ABERRATION, 5),
     // Goldrinn, the Great Wolf
-    tok("BGS_018", 7, 7, Tribes::BEAST, 5),
+    tok("BGS_018", 5, 5, Tribes::BEAST, 6),
     // Sanguine Champion
     tok("BG23_017", 9, 4, Tribes::QUILBOAR, 6),
     // Deathly Striker

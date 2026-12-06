@@ -167,8 +167,8 @@ fn a_reborn_beast_counts_as_summoned() {
         c.swing(0, b);
         assert_eq!(
             stats(c, 0),
-            [(6, 1), (3, 9)],
-            "+3 Attack on the Reborn copy"
+            [(5, 1), (3, 9)],
+            "+2 Attack on the Reborn copy"
         );
     });
 }

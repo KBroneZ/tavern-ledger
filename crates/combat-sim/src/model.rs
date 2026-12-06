@@ -24,10 +24,12 @@ impl Keywords {
     pub const WINDFURY: Keywords = Keywords(1 << 5);
     pub const MEGA_WINDFURY: Keywords = Keywords(1 << 6);
     pub const STEALTH: Keywords = Keywords(1 << 7);
+    /// Takes half damage (rounded up) when attacked (patch 37.2).
+    pub const RESILIENT: Keywords = Keywords(1 << 8);
 
     /// Keyword names as the parser saves them (`bg_parser::report::KEYWORDS`)
     /// and as HearthstoneJSON spells them, mapped to the bit.
-    const NAMES: [(&'static str, &'static str, Keywords); 8] = [
+    const NAMES: [(&'static str, &'static str, Keywords); 9] = [
         ("taunt", "TAUNT", Keywords::TAUNT),
         ("divine_shield", "DIVINE_SHIELD", Keywords::DIVINE_SHIELD),
         ("reborn", "REBORN", Keywords::REBORN),
@@ -36,6 +38,7 @@ impl Keywords {
         ("windfury", "WINDFURY", Keywords::WINDFURY),
         ("mega_windfury", "MEGA_WINDFURY", Keywords::MEGA_WINDFURY),
         ("stealth", "STEALTH", Keywords::STEALTH),
+        ("resilient", "RESILIENT", Keywords::RESILIENT),
     ];
 
     pub const fn union(self, other: Keywords) -> Keywords {

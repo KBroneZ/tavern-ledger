@@ -119,7 +119,13 @@ impl Combat<'_> {
         let neighbours = self.neighbours(foe, t_ix);
 
         // Both hits land at once.
-        let killed_venom = self.damage(foe, target, a_atk, a_kw, uid);
+        // Resilient: half the damage (rounded up) when attacked.
+        let dealt = if t_kw.contains(Keywords::RESILIENT) {
+            a_atk.saturating_add(1) / 2
+        } else {
+            a_atk
+        };
+        let killed_venom = self.damage(foe, target, dealt, a_kw, uid);
         if a_triggers.contains(&Trigger::Cleave) {
             for n in &neighbours {
                 self.damage(foe, *n, a_atk, a_kw, uid);
@@ -144,7 +150,7 @@ impl Combat<'_> {
         ]);
         let both = a_triggers.contains(&Trigger::ExcessToBothAdjacent);
         let excess = both || a_triggers.contains(&Trigger::ExcessToAdjacent);
-        if excess && !t_shield && a_atk > t_health {
+        if excess && !t_shield && dealt > t_health {
             let mut open: Vec<u32> = neighbours
                 .iter()
                 .copied()
@@ -154,7 +160,7 @@ impl Combat<'_> {
                 open = vec![open[self.rng.below(open.len())]];
             }
             for n in open {
-                self.damage(foe, n, a_atk.saturating_sub(t_health), Keywords::NONE, uid);
+                self.damage(foe, n, dealt.saturating_sub(t_health), Keywords::NONE, uid);
             }
         }
         // "After this attacks" resolves before the dead are removed, so it
@@ -190,6 +196,7 @@ impl Combat<'_> {
                 }
             }
         }
+        self.when_attacked(foe, target);
         let friends: Vec<u32> = self.sides[side].units.iter().map(|u| u.uid).collect();
         for f in friends {
             let Some(friend) = self.unit(side, f) else {
@@ -261,9 +268,13 @@ impl Combat<'_> {
         u.hit_by = Some(by);
         if u.kw.contains(Keywords::DIVINE_SHIELD) {
             u.shield_taken = u.shield_taken.saturating_add(1);
-            if u.shield_taken >= hits {
+            let popped = u.shield_taken >= hits;
+            if popped {
                 u.kw = u.kw.without(Keywords::DIVINE_SHIELD);
                 u.shield_taken = 0;
+            }
+            if popped {
+                self.shield_lost(side);
             }
             return false;
         }

@@ -211,6 +211,19 @@ pub enum Action {
     /// minion that is Golden already is passed over for the next one to its
     /// left; one whose golden card is not modelled stays as it is.
     MakeRightmostGolden { count: u8 },
+    /// Deal damage equal to the card's Attack (as it was when it died, for a
+    /// Deathrattle) to the highest-Health enemy minion, `times` over
+    /// (Merciless Warden; patch 37.2).
+    DamageHighestEnemyByAttack { times: u8 },
+    /// Summon `count` copies of a token with the card's Attack (as it died)
+    /// and the token's own Health (Underrot Infestor; patch 37.2).
+    SummonWithOwnAttack { token: &'static str, count: u8 },
+    /// Give one random other friendly minion of `tribe` the Deathrattle of
+    /// the helper card `holder` (Recurring Nightmare; patch 37.2).
+    GrantDeathrattle { holder: &'static str, tribe: Tribes },
+    /// Give the friendly minion with the most Health stats (Saronite
+    /// Colossus; patch 37.2).
+    BuffHighestHealth { attack: i32, health: i32 },
 }
 
 /// Where Blood Gems go.
@@ -230,7 +243,9 @@ impl Action {
         match *self {
             Action::Summon { token, .. }
             | Action::SummonAndAttack { token }
-            | Action::SummonWithStats { token, .. } => Some(token),
+            | Action::SummonWithStats { token, .. }
+            | Action::SummonWithOwnAttack { token, .. } => Some(token),
+            Action::GrantDeathrattle { holder, .. } => Some(holder),
             _ => None,
         }
     }
@@ -329,6 +344,15 @@ pub enum Trigger {
     /// Whenever its side casts a spell in combat (Timewarped Nalaa): played
     /// once the spell's buffs are given.
     AfterFriendlySpell(&'static [Action]),
+    /// The minion always has these keywords (Resilient, which the log's
+    /// keyword tags do not show; patch 37.2).
+    Intrinsic(Keywords),
+    /// Whenever this minion is attacked, before the damage.
+    WhenAttacked(&'static [Action]),
+    /// After a friendly minion loses its Divine Shield.
+    AfterShieldLost(&'static [Action]),
+    /// Whenever this side would summon an excess minion (no room).
+    AfterExcessSummon(&'static [Action]),
 }
 
 impl Trigger {
@@ -342,7 +366,10 @@ impl Trigger {
             | Trigger::AfterFriendlyReborn(a)
             | Trigger::FriendlyDeathrattle(a)
             | Trigger::AfterFriendlyAttack(a)
-            | Trigger::AfterFriendlySpell(a) => a,
+            | Trigger::AfterFriendlySpell(a)
+            | Trigger::WhenAttacked(a)
+            | Trigger::AfterShieldLost(a)
+            | Trigger::AfterExcessSummon(a) => a,
             Trigger::FriendlyAttacks { actions, .. }
             | Trigger::WheneverFriendlyAttacks { actions, .. }
             | Trigger::AfterFriendlyDealsDamage { actions, .. }
@@ -415,6 +442,7 @@ fn effects() -> impl Iterator<Item = &'static (&'static str, CardRules)> {
         .chain(crate::cards_round5::EFFECTS_5)
         .chain(crate::cards_round7::EFFECTS_7)
         .chain(crate::cards_round8::EFFECTS_8)
+        .chain(crate::cards_round9::EFFECTS_9)
 }
 
 fn no_combat_effect() -> impl Iterator<Item = &'static str> {
@@ -431,7 +459,11 @@ fn no_combat_effect() -> impl Iterator<Item = &'static str> {
 /// byte-identical to 254477's. A board from another build is still played,
 /// with a warning (D-145). Every build here is also in the parser's
 /// `TESTED_BUILDS` (a test in the tracker keeps that). The rules carry the
-/// numbers of patch 37.0.2, client 256589, whose games write 255790.
+/// numbers of patch 37.0.2, client 256589, whose games write 255790, and the
+/// changes of patch 37.2 (Season 15, build 258741) to the minions it plays,
+/// read from the patch notes and the card texts; 258741 joins this list once
+/// a real game on it has been read. The minions that patch added are not
+/// played yet (the simulator says so).
 pub const CHECKED_BUILDS: &[i64] = &[253216, 254477, 255790];
 
 /// The build of a board when the rules were not checked against it; `None`
@@ -562,6 +594,7 @@ pub fn token(id: &str) -> Option<&'static Token> {
     TOKENS
         .iter()
         .chain(crate::cards_round8::POOL_TOKENS)
+        .chain(crate::cards_round9::TOKENS_9)
         .find(|t| t.id == id)
 }
 
@@ -600,10 +633,8 @@ pub const TOKENS: &[Token] = &[
     tok("BG_ICC_026t", 1, 1, Tribes::UNDEAD, 1),
     tok("BG28_603t", 2, 2, Tribes::BEAST, 1),
     kw(tok("BG25_010t", 2, 1, Tribes::UNDEAD, 1), Keywords::REBORN),
-    kw(
-        tok("BGFYM_002t", 0, 2, Tribes::ABERRATION, 1),
-        Keywords::TAUNT,
-    ),
+    // Patch 37.2: the Aberrant Tentacle is a 1/1 without Taunt.
+    tok("BGFYM_002t", 1, 1, Tribes::ABERRATION, 1),
     tok("BG36_200t", 1, 1, Tribes::BEAST, 1),
     tok("BG36_202", 2, 1, Tribes::BEAST, 3),
     gold(tok("BG36_202_G", 4, 2, Tribes::BEAST, 3)),
@@ -653,6 +684,207 @@ pub use crate::cards_round8::{after_start_refusal, refusal, DEATHRATTLE_POOL, SA
 /// Cards whose text never changes a combat, checked one by one against the
 /// card data. Keywords they have are on the board already.
 pub const NO_COMBAT_EFFECT: &[&str] = &[
+    // Patch 37.2 (build 258741): minions whose text acts in the Tavern only.
+    "BG28_590",
+    "BG28_590_G",
+    "BG37_001",
+    "BG37_001_G",
+    "BG37_007",
+    "BG37_007_G",
+    "BG37_009",
+    "BG37_009_G",
+    "BG37_011",
+    "BG37_011_G",
+    "BG37_012",
+    "BG37_012_G",
+    "BG37_013",
+    "BG37_013_G",
+    "BG37_015",
+    "BG37_015_G",
+    "BG37_016",
+    "BG37_016_G",
+    "BG37_022",
+    "BG37_022_G",
+    "BG37_023",
+    "BG37_023_G",
+    "BG37_031",
+    "BG37_031_G",
+    "BG37_033",
+    "BG37_033_G",
+    "BG37_034",
+    "BG37_034_G",
+    "BG37_035",
+    "BG37_035_G",
+    "BG37_037",
+    "BG37_037_G",
+    "BG37_038",
+    "BG37_038_G",
+    "BG37_041",
+    "BG37_041_G",
+    "BG37_052",
+    "BG37_052_G",
+    "BG37_110",
+    "BG37_110_G",
+    "BG37_173",
+    "BG37_173_G",
+    "BG37_178",
+    "BG37_178_G",
+    "BG37_180",
+    "BG37_180_G",
+    "BG37_231",
+    "BG37_231_G",
+    "BG37_232",
+    "BG37_232_G",
+    "BG37_238",
+    "BG37_238_G",
+    "BG37_304",
+    "BG37_304_G",
+    "BG37_312",
+    "BG37_312_G",
+    "BG37_314",
+    "BG37_314_G",
+    "BG37_318",
+    "BG37_318_G",
+    "BG37_321",
+    "BG37_321_G",
+    "BG37_322",
+    "BG37_322_G",
+    "BG37_323",
+    "BG37_323_G",
+    "BG37_324",
+    "BG37_324_G",
+    "BG37_325",
+    "BG37_325_G",
+    "BG37_326",
+    "BG37_326_G",
+    "BG37_327",
+    "BG37_327_G",
+    "BG37_328",
+    "BG37_328_G",
+    "BG37_400",
+    "BG37_400_G",
+    "BG37_512",
+    "BG37_512_G",
+    "BG37_514",
+    "BG37_514_G",
+    "BG37_516",
+    "BG37_516_G",
+    "BG37_521",
+    "BG37_521_G",
+    "BG37_862",
+    "BG37_862_G",
+    "BG37_863",
+    "BG37_863_G",
+    "BG37_864",
+    "BG37_864_G",
+    "BG37_870",
+    "BG37_870_G",
+    "BG37_871",
+    "BG37_871_G",
+    "BG37_883",
+    "BG37_883_G",
+    "BG37_886",
+    "BG37_886_G",
+    "BG37_Giant_170",
+    "BG37_Giant_170_G",
+    "BG37_Giant_171",
+    "BG37_Giant_171_G",
+    "BG37_Giant_230",
+    "BG37_Giant_230_G",
+    "BG37_Giant_231",
+    "BG37_Giant_231_G",
+    "BG37_Giant_232",
+    "BG37_Giant_232_G",
+    "BG37_Giant_233",
+    "BG37_Giant_233_G",
+    "BG37_Giant_301",
+    "BG37_Giant_301_G",
+    "BG37_Giant_302",
+    "BG37_Giant_302_G",
+    "BG37_Giant_303",
+    "BG37_Giant_303_G",
+    "BG37_Giant_304",
+    "BG37_Giant_304_G",
+    "BG37_Giant_305",
+    "BG37_Giant_305_G",
+    "BG37_Giant_306",
+    "BG37_Giant_306_G",
+    "BG37_Giant_307",
+    "BG37_Giant_307_G",
+    "BG37_Giant_400",
+    "BG37_Giant_400_G",
+    "BG37_Giant_401",
+    "BG37_Giant_401_G",
+    "BG37_Giant_402",
+    "BG37_Giant_402_G",
+    "BG37_Giant_503",
+    "BG37_Giant_503_G",
+    "BG37_Giant_520",
+    "BG37_Giant_520_G",
+    "BG37_Giant_522",
+    "BG37_Giant_522_G",
+    "BG37_Giant_523",
+    "BG37_Giant_523_G",
+    "BG37_Giant_524",
+    "BG37_Giant_524_G",
+    "BG37_Giant_525",
+    "BG37_Giant_525_G",
+    "BG37_Giant_526",
+    "BG37_Giant_526_G",
+    "BG37_Giant_529",
+    "BG37_Giant_529_G",
+    "BG37_Giant_535",
+    "BG37_Giant_535_G",
+    "BG37_Giant_801",
+    "BG37_Giant_801_G",
+    "BG37_Giant_805",
+    "BG37_Giant_805_G",
+    "BG37_Giant_806",
+    "BG37_Giant_806_G",
+    "BG37_Giant_810",
+    "BG37_Giant_810_G",
+    "BG37_Giant_812",
+    "BG37_Giant_812_G",
+    "BG37_Giant_815",
+    "BG37_Giant_815_G",
+    "BG37_Giant_816",
+    "BG37_Giant_816_G",
+    "BG37_Giant_823",
+    "BG37_Giant_823_G",
+    "BG37_Giant_825",
+    "BG37_Giant_825_G",
+    "BG37_Giant_826",
+    "BG37_Giant_826_G",
+    "BG37_Giant_830",
+    "BG37_Giant_830_G",
+    "BG37_Giant_831",
+    "BG37_Giant_831_G",
+    "BG37_Giant_835",
+    "BG37_Giant_835_G",
+    "BG37_Giant_836",
+    "BG37_Giant_836_G",
+    "BG37_Giant_891",
+    "BG37_Giant_891_G",
+    "BG37_Giant_892",
+    "BG37_Giant_892_G",
+    "BG37_Giant_893",
+    "BG37_Giant_893_G",
+    "BG37_Giant_895",
+    "BG37_Giant_895_G",
+    "BG37_Giant_896",
+    "BG37_Giant_896_G",
+    "BG37_Giant_897",
+    "BG37_Giant_897_G",
+    "BG37_Giant_899",
+    "BG37_Giant_899_G",
+    "BG37_Giant_901",
+    "BG37_Giant_901_G",
+    "BG37_Giant_902",
+    "BG37_Giant_902_G",
+    "BG37_Giant_910",
+    "BG37_Giant_910_G",
+    "BG37_Giant_911",
+    "BG37_Giant_911_G",
     // Keywords only, or no text.
     "BG28_603t",
     "BG26_361",
