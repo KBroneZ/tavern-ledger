@@ -1,6 +1,6 @@
 {
-  "wasm": "571679de3ad11901b9e524e525b7ccf37dc222a80a02eefb1a49c5b28910b2a6",
-  "sources": "d2c5492863eeb7de37d411b74a9cb7d17a6d510ee92e11dd4ab996e4a7d76055",
+  "wasm": "90a87194269f5251e5af844748ccc996daec5b5c99cc725899c9fd694e8b945c",
+  "sources": "963750d1afb0dde9327e0622db63ffd5fa7229b9b64483f8ccf53801069f4794",
   "crates": [
     "itoa",
     "memchr",
