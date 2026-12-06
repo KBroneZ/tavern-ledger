@@ -307,7 +307,21 @@ fn kit_passives(kit: Option<&crate::model::Kit>, start_of_combat: bool) -> Vec<K
 /// A board minion in the engine's form, with uid `uid`.
 fn unit_of(uid: u32, m: &Minion, cards: &mut Vec<CardInfo>) -> Unit {
     let (card, keywords) = gifts::card_of(cards, m);
-    let mut unit = Unit::new(uid, card, m.attack, m.health, m.keywords.union(keywords));
+    // Keywords the card always has and the board's tags may not show.
+    let intrinsic = cards[card as usize]
+        .triggers
+        .iter()
+        .fold(Keywords::NONE, |k, t| match t {
+            Trigger::Intrinsic(own) => k.union(*own),
+            _ => k,
+        });
+    let mut unit = Unit::new(
+        uid,
+        card,
+        m.attack,
+        m.health,
+        m.keywords.union(keywords).union(intrinsic),
+    );
     unit.counters = m.counters;
     unit
 }
@@ -715,6 +729,9 @@ mod round5;
 #[path = "combat_round8.rs"]
 mod round8;
 
+#[path = "combat_round9.rs"]
+mod round9;
+
 #[path = "combat_duos.rs"]
 mod duos;
 
@@ -764,6 +781,10 @@ mod golden_tests;
 #[cfg(test)]
 #[path = "combat_round8_tests.rs"]
 mod round8_tests;
+
+#[cfg(test)]
+#[path = "combat_round9_tests.rs"]
+mod round9_tests;
 
 #[cfg(test)]
 #[path = "combat_stat_cap_tests.rs"]

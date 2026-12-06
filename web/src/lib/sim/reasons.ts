@@ -8,6 +8,22 @@ import { lang } from "../i18n.ts";
 export const REASONS_ES: Readonly<Record<string, string>> = {
   "summons tokens that may have game-long buffs that are not known":
     "invoca fichas que pueden tener mejoras de toda la partida que no se conocen",
+  "drafted from the card text; not checked on a combat of build 258741 yet":
+    "escrito a partir del texto de la carta; sin comprobar en un combate de la build 258741",
+  "it improves after you Magnetize; the printed bonus is used; drafted from the card text, not checked on a combat of build 258741 yet":
+    "mejora al Magnetizar; se usa la bonificación impresa; escrito a partir del texto de la carta, sin comprobar en un combate de la build 258741",
+  "its bonus improves with the cards discarded this game; the printed one is used; drafted from the card text, not checked on a combat of build 258741 yet":
+    "su bonificación mejora con las cartas descartadas en la partida; se usa la impresa; escrito a partir del texto de la carta, sin comprobar en un combate de la build 258741",
+  "its bonus improves with the Elementals played this game; the printed one is used; drafted from the card text, not checked on a combat of build 258741 yet":
+    "su bonificación mejora con los Elementales jugados en la partida; se usa la impresa; escrito a partir del texto de la carta, sin comprobar en un combate de la build 258741",
+  "the Monkey grows with the Tavern spells cast this game; the printed one is used; drafted from the card text, not checked on a combat of build 258741 yet":
+    "el Mono crece con los hechizos de la Taberna lanzados en la partida; se usa el impreso; escrito a partir del texto de la carta, sin comprobar en un combate de la build 258741",
+  "it summons once there is space each combat; that is not played; drafted from the card text, not checked on a combat of build 258741 yet":
+    "invoca en cuanto hay espacio en cada combate; eso no se juega; escrito a partir del texto de la carta, sin comprobar en un combate de la build 258741",
+  "only the excess minions of Summon effects count, not those of Reborn; drafted from the card text, not checked on a combat of build 258741 yet":
+    "solo cuentan los esbirros de más de los efectos de invocación, no los de Renacer; escrito a partir del texto de la carta, sin comprobar en un combate de la build 258741",
+  "buffs the Deity, whose stats this board does not show; drafted from the card text, not checked on a combat of build 258741 yet":
+    "mejora a la Deidad, cuyas estadísticas este tablero no muestra; escrito a partir del texto de la carta, sin comprobar en un combate de la build 258741",
   "it removes every Bonus Keyword from the target; only Reborn and Taunt are removed here":
     "quita todas las Palabras clave extra al objetivo; aquí solo se quitan Renacer y Provocar",
   "its numbers grow during the game; the base values are used": "sus números crecen durante la partida; se usan los de base",

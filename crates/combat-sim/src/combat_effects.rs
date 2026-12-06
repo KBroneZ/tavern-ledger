@@ -380,6 +380,20 @@ impl Combat<'_> {
                 v.undead_attack = v.undead_attack.saturating_add(attack);
             }
             Action::MakeRightmostGolden { count } => self.make_rightmost_golden(side, count),
+            Action::DamageHighestEnemyByAttack { times } => {
+                self.damage_highest_enemy(side, src, times)
+            }
+            Action::SummonWithOwnAttack { token, count } => {
+                self.summon_with_own_attack(side, src, token, count)
+            }
+            Action::GrantDeathrattle { holder, tribe } => {
+                self.grant_deathrattle(side, me, holder, tribe)
+            }
+            Action::BuffHighestHealth { attack, health } => {
+                if let Some(t) = self.highest_health(side) {
+                    self.buff(side, t, attack, health);
+                }
+            }
             Action::DamageAllOthers(amount) => {
                 let Some(uid) = me else { return };
                 for s in [side, 1 - side] {
@@ -411,6 +425,9 @@ impl Combat<'_> {
             let unit = self.fresh(card, attack, health, base.keywords);
             let uid = unit.uid;
             if !self.insert_summon(side, src, at + k, unit) {
+                for _ in k..usize::from(count) {
+                    self.excess_summoned(side);
+                }
                 break;
             }
             self.after_summon(side, uid);

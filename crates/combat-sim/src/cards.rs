@@ -211,6 +211,19 @@ pub enum Action {
     /// minion that is Golden already is passed over for the next one to its
     /// left; one whose golden card is not modelled stays as it is.
     MakeRightmostGolden { count: u8 },
+    /// Deal damage equal to the card's Attack (as it was when it died, for a
+    /// Deathrattle) to the highest-Health enemy minion, `times` over
+    /// (Merciless Warden; patch 37.2).
+    DamageHighestEnemyByAttack { times: u8 },
+    /// Summon `count` copies of a token with the card's Attack (as it died)
+    /// and the token's own Health (Underrot Infestor; patch 37.2).
+    SummonWithOwnAttack { token: &'static str, count: u8 },
+    /// Give one random other friendly minion of `tribe` the Deathrattle of
+    /// the helper card `holder` (Recurring Nightmare; patch 37.2).
+    GrantDeathrattle { holder: &'static str, tribe: Tribes },
+    /// Give the friendly minion with the most Health stats (Saronite
+    /// Colossus; patch 37.2).
+    BuffHighestHealth { attack: i32, health: i32 },
 }
 
 /// Where Blood Gems go.
@@ -230,7 +243,9 @@ impl Action {
         match *self {
             Action::Summon { token, .. }
             | Action::SummonAndAttack { token }
-            | Action::SummonWithStats { token, .. } => Some(token),
+            | Action::SummonWithStats { token, .. }
+            | Action::SummonWithOwnAttack { token, .. } => Some(token),
+            Action::GrantDeathrattle { holder, .. } => Some(holder),
             _ => None,
         }
     }
@@ -329,6 +344,15 @@ pub enum Trigger {
     /// Whenever its side casts a spell in combat (Timewarped Nalaa): played
     /// once the spell's buffs are given.
     AfterFriendlySpell(&'static [Action]),
+    /// The minion always has these keywords (Resilient, which the log's
+    /// keyword tags do not show; patch 37.2).
+    Intrinsic(Keywords),
+    /// Whenever this minion is attacked, before the damage.
+    WhenAttacked(&'static [Action]),
+    /// After a friendly minion loses its Divine Shield.
+    AfterShieldLost(&'static [Action]),
+    /// Whenever this side would summon an excess minion (no room).
+    AfterExcessSummon(&'static [Action]),
 }
 
 impl Trigger {
@@ -342,7 +366,10 @@ impl Trigger {
             | Trigger::AfterFriendlyReborn(a)
             | Trigger::FriendlyDeathrattle(a)
             | Trigger::AfterFriendlyAttack(a)
-            | Trigger::AfterFriendlySpell(a) => a,
+            | Trigger::AfterFriendlySpell(a)
+            | Trigger::WhenAttacked(a)
+            | Trigger::AfterShieldLost(a)
+            | Trigger::AfterExcessSummon(a) => a,
             Trigger::FriendlyAttacks { actions, .. }
             | Trigger::WheneverFriendlyAttacks { actions, .. }
             | Trigger::AfterFriendlyDealsDamage { actions, .. }
@@ -415,6 +442,7 @@ fn effects() -> impl Iterator<Item = &'static (&'static str, CardRules)> {
         .chain(crate::cards_round5::EFFECTS_5)
         .chain(crate::cards_round7::EFFECTS_7)
         .chain(crate::cards_round8::EFFECTS_8)
+        .chain(crate::cards_round9::EFFECTS_9)
 }
 
 fn no_combat_effect() -> impl Iterator<Item = &'static str> {
@@ -566,6 +594,7 @@ pub fn token(id: &str) -> Option<&'static Token> {
     TOKENS
         .iter()
         .chain(crate::cards_round8::POOL_TOKENS)
+        .chain(crate::cards_round9::TOKENS_9)
         .find(|t| t.id == id)
 }
 
@@ -604,10 +633,8 @@ pub const TOKENS: &[Token] = &[
     tok("BG_ICC_026t", 1, 1, Tribes::UNDEAD, 1),
     tok("BG28_603t", 2, 2, Tribes::BEAST, 1),
     kw(tok("BG25_010t", 2, 1, Tribes::UNDEAD, 1), Keywords::REBORN),
-    kw(
-        tok("BGFYM_002t", 0, 2, Tribes::ABERRATION, 1),
-        Keywords::TAUNT,
-    ),
+    // Patch 37.2: the Aberrant Tentacle is a 1/1 without Taunt.
+    tok("BGFYM_002t", 1, 1, Tribes::ABERRATION, 1),
     tok("BG36_200t", 1, 1, Tribes::BEAST, 1),
     tok("BG36_202", 2, 1, Tribes::BEAST, 3),
     gold(tok("BG36_202_G", 4, 2, Tribes::BEAST, 3)),
