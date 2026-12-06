@@ -25,6 +25,8 @@ pub(crate) const SCALES: &str = "its numbers grow during the game; the base valu
 /// the side's buff.
 pub(crate) const LOBSTER: &str =
     "its buff grows during the game; the text's +2/+1 is used when no Lobster on the board shows it";
+const BONUS_KEYWORDS: &str =
+    "it removes every Bonus Keyword from the target; only Reborn and Taunt are removed here";
 pub(crate) const DEITY: &str = "buffs the Deity, whose stats this board does not show";
 const DEITY_GROWS: &str = "buffs the Deity by more for each Tavern spell cast this game";
 const DEITY_TEAM: &str = "buffs the team's Deities; the teammate's is not known";
@@ -512,17 +514,26 @@ pub const EFFECTS: &[(&str, CardRules)] = &[
         "BG36_102_G",
         exact(&[Trigger::AfterAttackHitHighestHealth { times: 2 }]),
     ),
+    // Sin'dorei Straight Shot (patch 37.2): its Rally removes every Bonus
+    // Keyword; which of the target's keywords are bonus ones is not known, so
+    // the two it removed before are still the ones removed here.
     (
         "BG25_016",
-        exact(&[Trigger::Rally(&[Action::StripTarget(
-            Keywords::REBORN.union(Keywords::TAUNT),
-        )])]),
+        approx(
+            BONUS_KEYWORDS,
+            &[Trigger::Rally(&[Action::StripTarget(
+                Keywords::REBORN.union(Keywords::TAUNT),
+            )])],
+        ),
     ),
     (
         "BG25_016_G",
-        exact(&[Trigger::Rally(&[Action::StripTarget(
-            Keywords::REBORN.union(Keywords::TAUNT),
-        )])]),
+        approx(
+            BONUS_KEYWORDS,
+            &[Trigger::Rally(&[Action::StripTarget(
+                Keywords::REBORN.union(Keywords::TAUNT),
+            )])],
+        ),
     ),
     (
         "BG23_318",
@@ -535,8 +546,8 @@ pub const EFFECTS: &[(&str, CardRules)] = &[
     (
         "BGS_018",
         exact(&[Trigger::Deathrattle(&[Action::BuffAll {
-            attack: 7,
-            health: 7,
+            attack: 5,
+            health: 5,
             tribe: Tribes::BEAST,
             others: false,
         }])]),
@@ -544,8 +555,8 @@ pub const EFFECTS: &[(&str, CardRules)] = &[
     (
         "TB_BaconUps_085",
         exact(&[Trigger::Deathrattle(&[Action::BuffAll {
-            attack: 14,
-            health: 14,
+            attack: 10,
+            health: 10,
             tribe: Tribes::BEAST,
             others: false,
         }])]),

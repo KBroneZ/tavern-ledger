@@ -405,6 +405,9 @@ struct SideState {
     /// The Aberrations (not Deities) that died this combat, in order: card,
     /// Attack and Health as they died (T-671).
     aberrations: Vec<(u16, i32, i32)>,
+    /// Where the most recent Aberration (not a Deity) died: the minion that
+    /// stood right of it, or `None` for the right end (patch 37.2).
+    aberration_spot: Option<u32>,
     /// The awakened Deity on the board.
     deity: Option<u32>,
     /// What the side's Beasts have on top for the rest of this combat,

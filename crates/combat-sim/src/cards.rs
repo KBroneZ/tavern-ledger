@@ -431,7 +431,11 @@ fn no_combat_effect() -> impl Iterator<Item = &'static str> {
 /// byte-identical to 254477's. A board from another build is still played,
 /// with a warning (D-145). Every build here is also in the parser's
 /// `TESTED_BUILDS` (a test in the tracker keeps that). The rules carry the
-/// numbers of patch 37.0.2, client 256589, whose games write 255790.
+/// numbers of patch 37.0.2, client 256589, whose games write 255790, and the
+/// changes of patch 37.2 (Season 15, build 258741) to the minions it plays,
+/// read from the patch notes and the card texts; 258741 joins this list once
+/// a real game on it has been read. The minions that patch added are not
+/// played yet (the simulator says so).
 pub const CHECKED_BUILDS: &[i64] = &[253216, 254477, 255790];
 
 /// The build of a board when the rules were not checked against it; `None`

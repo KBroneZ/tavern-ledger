@@ -72,10 +72,15 @@ fn c_thun_awakens_after_the_needed_deaths_and_splits_its_stats() {
     ];
     let out = after_deaths(board, deity(CTHUN, 10, 7, 4, 0), &[0, 1, 3, 4]);
     assert_eq!(out.len(), 3, "{out:?}");
-    assert_eq!(out[2], ("BGFYM_000".to_string(), 10, 7), "at the right end");
+    // Where the last Aberration died (slot 4, left of the last plain minion).
+    assert_eq!(
+        out[1],
+        ("BGFYM_000".to_string(), 10, 7),
+        "where the last Aberration died"
+    );
     // 10/7 split between the two others: 5 Attack each, 3 Health each and
     // the extra one to one of them.
-    let others = &out[..2];
+    let others = [&out[0], &out[2]];
     assert!(
         others
             .iter()
@@ -97,7 +102,7 @@ fn no_deity_awakens_while_too_few_died_or_it_is_unknown() {
     assert_eq!(after_deaths(board(), Deity::default(), &[0, 1]).len(), 1);
     // Deaths the game counted before the board was taken count too.
     let out = after_deaths(board(), deity(CTHUN, 10, 7, 4, 2), &[0, 1]);
-    assert_eq!(out.last().map(|m| m.0.as_str()), Some("BGFYM_000"));
+    assert_eq!(out.first().map(|m| m.0.as_str()), Some("BGFYM_000"));
 }
 
 #[test]
@@ -139,10 +144,10 @@ fn y_shaarj_brings_back_the_first_aberrations_that_died() {
             .map(|u| p.cards[u.card as usize].id.clone())
             .collect()
     };
-    assert_eq!(ids(&c), ["TEST_PLAIN", "BGFYM_011"]);
+    assert_eq!(ids(&c), ["BGFYM_011", "TEST_PLAIN"]);
     // Y'Shaarj dies: its Deathrattle brings both back where it was, with the
     // stats they died with; it is not counted itself.
-    c.sides[0].units[1].health = 0;
+    c.sides[0].units[0].health = 0;
     c.process_deaths(0);
     let back: Vec<(String, i32, i32)> = c.sides[0]
         .units
@@ -152,9 +157,9 @@ fn y_shaarj_brings_back_the_first_aberrations_that_died() {
     assert_eq!(
         back,
         [
-            ("TEST_PLAIN".to_string(), 1, 1),
             ("TEST_ABERRATION".to_string(), 3, 4),
             ("TEST_ABERRATION".to_string(), 2, 2),
+            ("TEST_PLAIN".to_string(), 1, 1),
         ]
     );
 }

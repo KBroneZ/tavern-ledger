@@ -129,7 +129,7 @@ fn golden_leeroy_destroys_the_minion_that_killed_it() {
 }
 
 #[test]
-fn golden_goldrinn_gives_its_beasts_fourteen_attack_and_health() {
+fn golden_goldrinn_gives_its_beasts_ten_attack_and_health() {
     let goldrinn = taunt(
         Minion::new("TB_BaconUps_085", 1, 1)
             .tier(5)
@@ -139,7 +139,7 @@ fn golden_goldrinn_gives_its_beasts_fourteen_attack_and_health() {
     with(vec![goldrinn, friend], vec![plain(5, 50)], |c| {
         let foe = uid(c, 1, 0);
         c.swing(1, foe);
-        assert_eq!(stats(c, 0), [(16, 17)]);
+        assert_eq!(stats(c, 0), [(12, 13)]);
     });
 }
 

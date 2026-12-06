@@ -23,12 +23,14 @@ impl Combat<'_> {
             let entry = (d.unit.card, d.unit.attack, d.unit.max_health);
             let side = &mut self.sides[d.side];
             side.aberrations.push(entry);
+            side.aberration_spot = d.anchor;
             side.values.deity.progress = side.values.deity.progress.saturating_add(1);
         }
     }
 
     /// The side's Deity awakens when it is known, not awake yet, enough
-    /// Aberrations died and the board has space; at the right end. It can
+    /// Aberrations died and the board has space; where the most recent
+    /// Aberration died (patch 37.2; the right end before). It can
     /// enter a board its last minion just left (its awakening comes with the
     /// deaths). Not checked against logged combats yet: whether a Duos
     /// teammate's board counts the deaths of the first board; here each
@@ -50,7 +52,7 @@ impl Combat<'_> {
             .map_or(crate::model::Keywords::NONE, |b| b.keywords);
         let unit = self.fresh(card, deity.attack, deity.health, kw);
         let uid = unit.uid;
-        let at = self.sides[side].units.len();
+        let at = self.anchor_pos(side, self.sides[side].aberration_spot);
         if !self.sides[side].insert(at, unit) {
             return;
         }

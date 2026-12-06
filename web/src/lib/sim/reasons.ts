@@ -8,6 +8,8 @@ import { lang } from "../i18n.ts";
 export const REASONS_ES: Readonly<Record<string, string>> = {
   "summons tokens that may have game-long buffs that are not known":
     "invoca fichas que pueden tener mejoras de toda la partida que no se conocen",
+  "it removes every Bonus Keyword from the target; only Reborn and Taunt are removed here":
+    "quita todas las Palabras clave extra al objetivo; aquí solo se quitan Renacer y Provocar",
   "its numbers grow during the game; the base values are used": "sus números crecen durante la partida; se usan los de base",
   "its buff grows during the game; the text's +2/+1 is used when no Lobster on the board shows it":
     "su mejora crece durante la partida; se usa el +2/+1 del texto si ninguna Langosta del tablero la muestra",

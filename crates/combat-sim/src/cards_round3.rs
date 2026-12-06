@@ -69,14 +69,14 @@ pub const EFFECTS_3: &[(&str, CardRules)] = &[
             }])],
         ),
     ),
-    // Lurking Leviathan: whenever you summon a Beast, give it +3 Attack
-    // (golden +6) and improve this permanently.
+    // Lurking Leviathan: whenever you summon a Beast, give it +2 Attack
+    // (golden +4) and improve this permanently (patch 37.2).
     (
         "BG35_602",
         approx(
             IMPROVES,
             &[on_beast_summon(&[Action::BuffAttacker {
-                attack: 3,
+                attack: 2,
                 health: 0,
             }])],
         ),
@@ -86,7 +86,7 @@ pub const EFFECTS_3: &[(&str, CardRules)] = &[
         approx(
             IMPROVES,
             &[on_beast_summon(&[Action::BuffAttacker {
-                attack: 6,
+                attack: 4,
                 health: 0,
             }])],
         ),
