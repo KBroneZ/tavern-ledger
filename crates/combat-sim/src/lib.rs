@@ -27,6 +27,7 @@ mod cards_round5;
 mod cards_round7;
 mod cards_round8;
 mod cards_round8_pool;
+mod cards_round9;
 pub mod combat;
 #[cfg(feature = "harness")]
 pub mod conformance;
